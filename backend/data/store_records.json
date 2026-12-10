@@ -9,7 +9,7 @@
       "steps": [
         {
           "order": 1,
-          "name": "Select Product",
+          "name": "Select Product",  
           "intent": "Add headphones to cart",
           "action": "click",
           "selector": "#btn-add-to-cart",
