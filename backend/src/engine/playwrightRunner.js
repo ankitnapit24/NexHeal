@@ -4,6 +4,7 @@ const { healBrokenStep } = require('./aiHealer');
 const { emitRunTelemetry } = require('../config/socket');
 const store = require('../models/store');
 const logger = require('../utils/logger');
+const { isAllowedTargetUrl } = require('../utils/urlValidator');
 
 const checkChaosMutated = (order, chaosParams = '') => {
   if (!chaosParams) {
@@ -219,8 +220,23 @@ const runE2ETest = async (runId, testCase, options = {}) => {
       });
 
       const context = await browser.newContext({
-        viewport: { width: 1280, height: 800 }
-      });
+  viewport: { width: 1280, height: 800 },
+  serviceWorkers: 'block'
+});
+
+if (process.env.NODE_ENV === 'production') {
+  await context.route('**/*', async (route) => {
+    if (!isAllowedTargetUrl(route.request().url())) {
+      return route.abort();
+    }
+
+    return route.continue();
+  });
+
+  await context.routeWebSocket('**/*', ws => {
+    ws.close();
+  });
+}
       page = await context.newPage();
 
       // Navigate to target application

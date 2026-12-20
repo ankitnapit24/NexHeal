@@ -6,7 +6,7 @@ let io = null;
 const initSocket = (server, clientUrl) => {
   io = new Server(server, {
     cors: {
-      origin: '*',
+      origin: clientUrl,
       methods: ['GET', 'POST'],
       credentials: true
     }

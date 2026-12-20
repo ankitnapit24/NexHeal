@@ -1,5 +1,6 @@
 const store = require('../models/store');
 const logger = require('../utils/logger');
+const { isAllowedTargetUrl } = require('../utils/urlValidator');
 
 const testController = {
   // GET /api/tests
@@ -31,6 +32,11 @@ const testController = {
       if (!title || !targetUrl) {
         return res.status(400).json({ error: 'Title and targetUrl are required' });
       }
+      if (!isAllowedTargetUrl(targetUrl)) {
+  return res.status(400).json({
+    error: 'Target URL is not allowed.'
+  });
+}
 
       const created = await store.createTest({
         title,
@@ -50,6 +56,16 @@ const testController = {
   // PUT /api/tests/:id
   async updateTest(req, res) {
     try {
+
+      if (
+  req.body.targetUrl !== undefined &&
+  !isAllowedTargetUrl(req.body.targetUrl)
+) {
+  return res.status(400).json({
+    error: 'Target URL is not allowed.'
+  });
+}
+
       const updated = await store.updateTest(req.params.id, req.body);
       if (!updated) return res.status(404).json({ error: 'Test not found' });
       res.json({ test: updated });
